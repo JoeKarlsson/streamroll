@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { gotoQuiet, blockApi, seed, doneState, firstUnpressed } from "./helpers";
 import { OUT_OF_CREDITS_MESSAGE } from "../lib/generationError";
+import { imageCreditCost } from "../lib/models";
 
 const KEY_STORAGE = "runway_api_key";
 const FAKE_KEY = "key_e2e_not_a_real_key";
@@ -317,4 +318,25 @@ test.describe("a failed video start", () => {
     await startFailing(page, 502, { error: "Runway is down", kind: "other" });
     await expect(page.getByRole("link", { name: "Add credits at Runway" })).toHaveCount(0);
   });
+});
+
+// #10: Runway's balance lookup can fail after the poster is paid for; that cost is unknown, not free.
+test("a poster whose cost Runway couldn't measure shows the estimate, and the Total is marked ~", async ({ page }) => {
+  await withSavedKey(page);
+  await blockApi(page);
+  await page.route("**/api/credits", (r) => r.fulfill({ json: { creditBalance: 100 } }));
+  await page.route("**/api/image", (r) => r.fulfill({ json: { imageUrl: doneState.imageUrl, creditCost: null } }));
+  await page.route("**/api/video/start", (r) => r.fulfill({ json: { taskId: "task-e2e", creditsBefore: 100 } }));
+  await page.route("**/api/video/poll**", (r) =>
+    r.fulfill({ json: { status: "SUCCEEDED", output: doneState.videoUrl, creditsAfter: 50 } }));
+  await page.clock.install();   // the video is polled every 8s: skip the wait
+  await gotoQuiet(page, "/");
+  await page.locator("#service-name").fill("Joeflix");
+  await page.getByRole("button", { name: "Generate intro" }).click();
+  await page.getByRole("button", { name: "Looks good, make the video" }).click();
+  await page.clock.runFor(9_000);
+  const poster = imageCreditCost("cinematic", "gen4_image");   // the form's defaults
+  const strip = page.locator("div.tabular-nums").filter({ hasText: "Scene 1:" });
+  await expect(strip).toContainText(`Poster: ~${poster} cr`);
+  await expect(strip).toContainText(`Total: ~${poster + 50} cr`);
 });

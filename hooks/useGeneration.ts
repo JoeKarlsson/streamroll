@@ -37,7 +37,7 @@ export function useGeneration({ settings, apiKey, keyLoaded, uploadedUri, onMiss
   const [error, setError]       = useState<string | null>(null);
   const [genStartedAt, setGenStartedAt] = useState(0);
   const [timings, setTimings] = useState<{ image: number; video: number } | null>(null);
-  const [credits, setCredits] = useState<{ image: number; video: number } | null>(null);
+  const [credits, setCredits] = useState<{ image: number | null; video: number } | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [reviewNotes, setReviewNotes] = useState("");
   const [videoRegenNotes, setVideoRegenNotes] = useState("");
@@ -55,7 +55,8 @@ export function useGeneration({ settings, apiKey, keyLoaded, uploadedUri, onMiss
   // Only a freshly generated poster wipes in; one restored on load just appears.
   const [revealPoster, setRevealPoster] = useState(false);
   const imageTimeRef = useRef(0);
-  const imageCreditCostRef = useRef(0);
+  // null when Runway's balance lookup failed, so the poster's cost is unknown (not free)
+  const imageCreditCostRef = useRef<number | null>(0);
   const activeTaskIdRef = useRef<string | null>(null);
   const cancelControllerRef = useRef<AbortController | null>(null);
   const currentVideoRef = useRef<HTMLVideoElement>(null);
@@ -345,10 +346,10 @@ export function useGeneration({ settings, apiKey, keyLoaded, uploadedUri, onMiss
       setStep("image");
       const imageStart = Date.now();
       const imageRes = await fetch("/api/image", { method: "POST", headers, body: JSON.stringify(buildBody()) });
-      const imageData = await readApiJson<{ imageUrl: string; creditCost?: number }>(imageRes, "Image generation failed");
+      const imageData = await readApiJson<{ imageUrl: string; creditCost: number | null }>(imageRes, "Image generation failed");
       imageTimeRef.current = Date.now() - imageStart;
       await showGeneratedPoster(imageData.imageUrl);
-      imageCreditCostRef.current = imageData.creditCost ?? 0;
+      imageCreditCostRef.current = imageData.creditCost;
       track("Logo Generated", { style, image_model: imageModel });
 
       if (genMode === "image-only") {
@@ -384,10 +385,10 @@ export function useGeneration({ settings, apiKey, keyLoaded, uploadedUri, onMiss
     try {
       const imageStart = Date.now();
       const imageRes = await fetch("/api/image", { method: "POST", headers, body: JSON.stringify(buildBody(combined || undefined)) });
-      const imageData = await readApiJson<{ imageUrl: string; creditCost?: number }>(imageRes, "Image generation failed");
+      const imageData = await readApiJson<{ imageUrl: string; creditCost: number | null }>(imageRes, "Image generation failed");
       imageTimeRef.current = Date.now() - imageStart;
       await showGeneratedPoster(imageData.imageUrl);
-      imageCreditCostRef.current = imageData.creditCost ?? 0;
+      imageCreditCostRef.current = imageData.creditCost;
       setStep("review");
     } catch (e) {
       const message = e instanceof Error ? e.message : "Something went wrong";

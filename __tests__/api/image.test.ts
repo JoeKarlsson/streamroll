@@ -90,7 +90,8 @@ describe("POST /api/image", () => {
     expect(json.kind).toBe("other");
   });
 
-  it("returns the image when the credit-balance lookup fails", async () => {
+  // An unmeasured cost is null, not 0, so the result panel shows the estimate instead of a free poster (#10)
+  it("returns the image, with an unknown cost, when the credit-balance lookup fails", async () => {
     const mockOrg = { retrieve: vi.fn().mockRejectedValue(new Error("timeout")) };
     vi.mocked(RunwayML).mockImplementation(function () { return ({ organization: mockOrg }) as never; });
 
@@ -98,7 +99,7 @@ describe("POST /api/image", () => {
     expect(res.status).toBe(200);
     const json = await res.json();
     expect(json.imageUrl).toBe("https://cdn.example.com/image.png");
-    expect(json.creditCost).toBe(0);
+    expect(json.creditCost).toBeNull();
   });
 
   it("returns 422 with kind moderation and Runway's failure code when moderation rejects the prompt", async () => {

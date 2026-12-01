@@ -245,15 +245,16 @@ export function ResultPanel({ settings, gen, accentColor, crPerSec, imageCrCost,
                     <span>Scene 2: {(timings.video / 1000).toFixed(1)}s</span>
                     <span className="text-neutral-300 font-medium">Total: {((timings.image + timings.video) / 1000).toFixed(1)}s</span>
                     <span className="ml-auto flex flex-wrap gap-x-3">
-                      {(credits ? credits.image : imageCrCost) > 0 && (
-                        <span>Poster: {credits ? `${credits.image} cr` : `~${imageCrCost} cr`}</span>
+                      {/* credits.image is null when Runway's balance couldn't be read: show the estimate, marked ~ */}
+                      {(credits?.image ?? imageCrCost) > 0 && (
+                        <span>Poster: {credits?.image != null ? `${credits.image} cr` : `~${imageCrCost} cr`}</span>
                       )}
                       {(credits?.video ?? 0) > 0 || !credits ? (
                         <span>Video: {credits ? `${credits.video} cr` : `~${crPerSec * duration} cr`}</span>
                       ) : null}
                       <span className="text-neutral-300 font-medium">
                         Total: {credits
-                          ? `${credits.image + credits.video} cr`
+                          ? `${credits.image === null ? "~" : ""}${(credits.image ?? imageCrCost) + credits.video} cr`
                           : `~${imageCrCost + crPerSec * duration} cr`}
                       </span>
                     </span>

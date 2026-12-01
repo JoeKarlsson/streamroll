@@ -40,7 +40,8 @@ export async function POST(req: NextRequest) {
       generateLogoImage(params, apiKey, body.imagePromptOverride ?? undefined),
     ]);
     const after = await balance();
-    const creditCost = before !== null && after !== null ? Math.max(0, before - after) : 0;
+    // null, not 0: an unmeasured cost must not read as a free poster
+    const creditCost = before !== null && after !== null ? Math.max(0, before - after) : null;
     return NextResponse.json({ imageUrl, creditCost });
   } catch (e: unknown) {
     return runwayErrorResponse(e, "Image generation failed");
