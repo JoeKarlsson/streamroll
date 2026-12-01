@@ -31,7 +31,10 @@ function loadEnvLocal() {
       const m = line.match(/^([^#=]+)=(.*)$/);
       if (m) process.env[m[1].trim()] ??= m[2].trim().replace(/^["']|["']$/g, "");
     }
-  } catch { /* no .env.local — that's fine */ }
+  } catch (error) {
+    // .env.local is optional; any other read error should surface
+    if (error.code !== "ENOENT") throw error;
+  }
 }
 loadEnvLocal();
 
