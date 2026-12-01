@@ -25,6 +25,15 @@ const eslintConfig = defineConfig([
       "@typescript-eslint/no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
       "@typescript-eslint/no-explicit-any": "error",
       "react-hooks/exhaustive-deps": "error",
+      // Excuse comments let unfinished code pass review: finish it, or open an issue and link it instead
+      "no-warning-comments": ["error", {
+        location: "anywhere",
+        terms: [
+          "todo", "fixme", "xxx", "for now", "temporary", "temporarily", "placeholder", "stopgap",
+          "quick fix", "quick hack", "hack", "hacky", "kludge", "band-aid", "good enough",
+          "not implemented", "not yet implemented",
+        ],
+      }],
     },
   },
 ]);
