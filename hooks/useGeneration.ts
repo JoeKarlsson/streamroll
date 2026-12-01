@@ -37,7 +37,7 @@ export function useGeneration({ settings, apiKey, keyLoaded, uploadedUri, onMiss
   const [error, setError]       = useState<string | null>(null);
   const [genStartedAt, setGenStartedAt] = useState(0);
   const [timings, setTimings] = useState<{ image: number; video: number } | null>(null);
-  const [credits, setCredits] = useState<{ image: number | null; video: number } | null>(null);
+  const [credits, setCredits] = useState<{ image: number | null; video: number | null } | null>(null);
   const [downloadError, setDownloadError] = useState<string | null>(null);
   const [reviewNotes, setReviewNotes] = useState("");
   const [videoRegenNotes, setVideoRegenNotes] = useState("");
@@ -443,7 +443,7 @@ export function useGeneration({ settings, apiKey, keyLoaded, uploadedUri, onMiss
       const startData = await readApiJson<{ taskId: string; creditsBefore?: number | null }>(startRes, "Failed to start video generation");
 
       const taskId = startData.taskId;
-      const videoCreditsBefore: number = startData.creditsBefore ?? 0;
+      const videoCreditsBefore = startData.creditsBefore ?? null;
       activeTaskIdRef.current = taskId;
       if (stopIfCancelled()) return;
       const videoStart = Date.now();
@@ -472,9 +472,10 @@ export function useGeneration({ settings, apiKey, keyLoaded, uploadedUri, onMiss
           const videoTime = Date.now() - videoStart;
           setTimings({ image: imageTimeRef.current, video: videoTime });
           track("Video Generated", { style, video_model: videoModel, duration: String(duration) });
-          if (videoCreditsBefore > 0 && typeof creditsAfter === "number") {
-            setCredits({ image: imageCreditCostRef.current, video: Math.max(0, videoCreditsBefore - creditsAfter) });
-          }
+          // video is null when either balance read failed: the panel shows the estimate, marked ~
+          const videoCost = typeof videoCreditsBefore === "number" && typeof creditsAfter === "number"
+            ? Math.max(0, videoCreditsBefore - creditsAfter) : null;
+          setCredits({ image: imageCreditCostRef.current, video: videoCost });
           // Let the bar land at 100% before the video takes over; showIncomingVideo finishes the step once it can play.
           setPollProgress(100);
           await sleepUnlessAborted(150, signal);

@@ -75,4 +75,32 @@ describe("Home with a restored session", () => {
     expect(fetchMock).toHaveBeenCalledWith("/api/video/cancel?id=task_1", expect.objectContaining({ method: "DELETE" }));
     expect(fetchMock.mock.calls.some(([u]) => String(u).startsWith("/api/video/poll"))).toBe(false);
   });
+
+  it("a video made after the before-balance read failed shows its cost as an estimate, not the poster again", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    // jsdom has no Web Animations; the step indicator pulses when the video lands.
+    Element.prototype.animate = vi.fn() as unknown as Element["animate"];
+    try {
+      localStorage.setItem("runway_api_key", "key_test");
+      seedSession({ step: "review" });
+      fetchMock.mockImplementation(async (url: string) => {
+        if (url === "/api/video/start") return new Response(JSON.stringify({ taskId: "task_1", creditsBefore: null }));
+        if (url.startsWith("/api/video/poll")) {
+          return new Response(JSON.stringify({ status: "SUCCEEDED", output: "https://example.com/intro.mp4", creditsAfter: 75 }));
+        }
+        if (url === "/api/credits") return new Response(JSON.stringify({ creditBalance: 75 }));
+        throw new Error(`unexpected fetch ${url}`);
+      });
+      render(<Home />);
+      fireEvent.click(await screen.findByRole("button", { name: "Looks good, make the video" }));
+      await vi.advanceTimersByTimeAsync(9_000);
+      await vi.waitFor(() => expect(document.querySelector('video[src="https://example.com/intro.mp4"]')).toBeTruthy());
+      fireEvent.loadedData(document.querySelector('video[src="https://example.com/intro.mp4"]')!);
+      expect(await screen.findByText(/^Video: ~\d+ cr$/)).toBeTruthy();
+      // The poster was paid for before this session was restored; it isn't this run's cost.
+      expect(screen.queryByText(/^Poster:/)).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });
