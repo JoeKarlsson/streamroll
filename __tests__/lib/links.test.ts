@@ -59,7 +59,6 @@ describe("tweetShareUrl", () => {
 
   it("URL-encodes the service name correctly", () => {
     const url = tweetShareUrl("My Custom Service");
-    // Should not contain raw spaces
     expect(url).not.toContain(" ");
   });
 });

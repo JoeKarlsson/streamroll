@@ -185,7 +185,7 @@ const STUDIOS: Preset[] = [
 // Styles that skip Runway image generation and render the logo directly on canvas
 export const CANVAS_STYLES = new Set<Style>(["adultswim", "minimal", "prestige", "dreamworks", "tristar", "hannabarbera", "columbia", "mst3k", "ebs"]);
 
-// The cinematic style with a placeholder name, for people who want to start from their own brand.
+// The cinematic style under a generic name ("My Service"), for people who want to start from their own brand.
 export const BLANK_SLATE: Preset = { name: "My Service", style: "cinematic", tagline: "", desc: "Blank Slate", vibe: "Cinematic base, your name and brand", image: "/previews/blank-slate.jpg", customNotes: "" };
 
 export const THEME_GROUPS = [

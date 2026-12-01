@@ -154,7 +154,6 @@ async function localBlobURL(
     buffer = await res.arrayBuffer();
   }
 
-  // Persist in cache for next session
   if (typeof caches !== "undefined") {
     try {
       const cache = await caches.open("streamroll-ffmpeg-v1");

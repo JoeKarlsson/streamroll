@@ -92,9 +92,9 @@ export function useGeneration({ settings, apiKey, keyLoaded, uploadedUri, onMiss
         sessionStorage.setItem(GEN_SESSION_KEY, JSON.stringify(
           { step, imageUrl, videoUrl, timings, error, name, style, tagline, videoModel, imageModel, treatment, duration }
         ));
-      } catch {}
+      } catch { /* storage blocked or full: the result just won't survive navigation */ }
     } else if (step === "idle") {
-      try { sessionStorage.removeItem(GEN_SESSION_KEY); } catch {}
+      try { sessionStorage.removeItem(GEN_SESSION_KEY); } catch { /* storage blocked: nothing was saved */ }
     }
   }, [step, imageUrl, videoUrl, timings, error, name, style, tagline, sessionRestored, videoModel, imageModel, treatment, duration]);
 
@@ -225,7 +225,7 @@ export function useGeneration({ settings, apiKey, keyLoaded, uploadedUri, onMiss
     setCredits(null);
     setVideoRegenNotes("");
     setDownloadError(null);
-    try { sessionStorage.removeItem(GEN_SESSION_KEY); } catch {}
+    try { sessionStorage.removeItem(GEN_SESSION_KEY); } catch { /* storage blocked: nothing was saved */ }
   }
 
   function safeReset() {
@@ -447,7 +447,7 @@ export function useGeneration({ settings, apiKey, keyLoaded, uploadedUri, onMiss
       activeTaskIdRef.current = taskId;
       if (stopIfCancelled()) return;
       const videoStart = Date.now();
-      const maxWaitMs = 15 * 60 * 1000; // 15 minutes
+      const maxWaitMs = 15 * 60 * 1000;
 
       // Step 2: poll every 8s until done (Runway updates no more than every 5s)
       while (Date.now() - videoStart < maxWaitMs) {

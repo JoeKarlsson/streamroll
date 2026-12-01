@@ -74,7 +74,6 @@ describe("buildPrompts", () => {
 
     it("omits customNotes when empty", () => {
       const { imagePrompt } = buildPrompts({ ...baseParams, customNotes: "" });
-      // Notes only appear when non-empty
       expect(imagePrompt).not.toMatch(/\.\s*$/); // no trailing period from notes
     });
 
