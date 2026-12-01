@@ -3,12 +3,14 @@ import { NextRequest } from "next/server";
 
 const mockTasksDelete = vi.fn().mockResolvedValue(undefined);
 
-vi.mock("@runwayml/sdk", () => ({
+vi.mock("@runwayml/sdk", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@runwayml/sdk")>()),
   default: vi.fn().mockImplementation(function () { return ({
     tasks: { delete: mockTasksDelete },
   }); }),
 }));
 
+import { APIError } from "@runwayml/sdk";
 import { DELETE } from "@/app/api/video/cancel/route";
 
 function makeRequest(params: Record<string, string> = {}, headers: Record<string, string> = {}) {
@@ -55,5 +57,15 @@ describe("DELETE /api/video/cancel", () => {
     expect(res.status).toBe(500);
     const json = await res.json();
     expect(json.error).toContain("Task not found");
+  });
+
+  it("passes on Runway's status and its own error text, not the raw JSON", async () => {
+    mockTasksDelete.mockRejectedValueOnce(
+      APIError.generate(404, { error: "Task not found", docUrl: "https://docs.dev.runwayml.com/api" }, undefined, new Headers()),
+    );
+    const res = await DELETE(makeRequest({ id: "task_abc" }, { "x-runway-key": "key123" }));
+    expect(res.status).toBe(404);
+    const json = await res.json();
+    expect(json.error).toBe("Task not found");
   });
 });
