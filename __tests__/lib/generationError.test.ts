@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { GenerationError, generationErrorProps, readApiJson } from "@/lib/generationError";
 
 const models = { imageModel: "gen4_image", videoModel: "gen4_turbo" };
@@ -21,6 +21,12 @@ describe("readApiJson", () => {
     const error = await readApiJson(new Response("<html>timeout</html>", { status: 504 }), "Image generation failed")
       .catch((e: unknown) => e);
     expect(error).toMatchObject({ message: "Image generation failed (HTTP 504)", kind: "timeout", status: 504 });
+  });
+
+  it("rethrows a body read failure instead of treating it as a non-JSON page", async () => {
+    const res = new Response("{}", { status: 200 });
+    vi.spyOn(res, "json").mockRejectedValue(new TypeError("body stream already read"));
+    await expect(readApiJson(res, "failed")).rejects.toThrow("body stream already read");
   });
 
   it("falls back to the status's kind when the route sent none", async () => {

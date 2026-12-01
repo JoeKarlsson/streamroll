@@ -64,7 +64,9 @@ describe("POST /api/video/start", () => {
   });
 
   it("returns creditsBefore as null when org.retrieve fails", async () => {
-    mockOrgRetrieve.mockRejectedValueOnce(new Error("org fetch failed"));
+    const lookupError = new Error("org fetch failed");
+    mockOrgRetrieve.mockRejectedValueOnce(lookupError);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const res = await POST(makeRequest(
       { imageUrl: "https://cdn.example.com/image.png" },
       { "x-runway-key": "key123" }
@@ -72,6 +74,8 @@ describe("POST /api/video/start", () => {
     expect(res.status).toBe(200);
     const json = await res.json();
     expect(json.creditsBefore).toBeNull();
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("credit balance lookup failed"), lookupError);
+    warn.mockRestore();
   });
 
   it("enables audio param for veo models when audio=true", async () => {

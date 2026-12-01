@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import RunwayML from "@runwayml/sdk";
 import { kindForFailureCode } from "@/lib/generationError";
-import { runwayErrorResponse } from "@/lib/runwayError";
+import { creditBalanceOrNull, runwayErrorResponse } from "@/lib/runwayError";
 
 export const maxDuration = 90;
 
@@ -26,7 +26,7 @@ export async function GET(req: NextRequest) {
     const task = await client.tasks.retrieve(taskId);
 
     if (task.status === "SUCCEEDED") {
-      const creditsAfter = await client.organization.retrieve().then(r => r.creditBalance).catch(() => null);
+      const creditsAfter = await creditBalanceOrNull(client);
       return NextResponse.json({ status: "SUCCEEDED", output: task.output[0], creditsAfter });
     }
     if (task.status === "FAILED") {

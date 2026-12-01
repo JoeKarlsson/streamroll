@@ -63,7 +63,11 @@ export class GenerationError extends Error {
  * A body that isn't JSON (a platform timeout page, say) is classified from the HTTP status alone.
  */
 export async function readApiJson<T>(res: Response, fallbackMessage: string): Promise<T> {
-  const data: unknown = await res.json().catch(() => null);
+  // Only a non-JSON body is expected here; anything else (the body stream failing) propagates.
+  const data: unknown = await res.json().catch((e: unknown) => {
+    if (e instanceof SyntaxError) return null;
+    throw e;
+  });
   if (res.ok && data !== null) return data as T;
   const body = (data ?? {}) as Partial<ApiErrorBody>;
   throw new GenerationError(body.error ?? `${fallbackMessage} (HTTP ${res.status})`, {

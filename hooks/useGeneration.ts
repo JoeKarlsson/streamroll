@@ -123,8 +123,7 @@ export function useGeneration({ settings, apiKey, keyLoaded, uploadedUri, onMiss
     const vid = currentVideoRef.current;
     if (!vid) return;
     if (step === "video") vid.pause();
-    // Muted autoplay can't be refused; a rejection here only means the element went away mid-call.
-    else if (vid.paused) vid.play().catch(() => {});
+    else if (vid.paused) vid.play().catch(() => {}); // muted autoplay can't be refused; a rejection only means the element went away mid-call
   }, [step, videoUrl]);
 
   async function downloadPoster() {

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import RunwayML from "@runwayml/sdk";
 import { generateLogoImage, type GenerationParams } from "@/lib/runway";
-import { runwayErrorResponse } from "@/lib/runwayError";
+import { creditBalanceOrNull, runwayErrorResponse } from "@/lib/runwayError";
 
 export const maxDuration = 300;
 
@@ -34,7 +34,7 @@ export async function POST(req: NextRequest) {
   try {
     const client = new RunwayML({ apiKey, timeout: 25_000 });
     // Balance snapshots are best-effort: a failed lookup must not throw away an image already paid for
-    const balance = () => client.organization.retrieve().then(r => r.creditBalance).catch(() => null);
+    const balance = () => creditBalanceOrNull(client);
     const [before, imageUrl] = await Promise.all([
       balance(),
       generateLogoImage(params, apiKey, body.imagePromptOverride ?? undefined),

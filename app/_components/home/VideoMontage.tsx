@@ -49,8 +49,7 @@ export function VideoMontage() {
     if (!playing) { vid.pause(); return; }
     // Normally reset when it faded out; with reduced motion there was no fade to end.
     if (vid.ended) vid.currentTime = 0;
-    // Muted autoplay can't be refused; a rejection here only means the element went away mid-call.
-    vid.play().catch(() => {});
+    vid.play().catch(() => {}); // muted autoplay can't be refused; a rejection only means the element went away mid-call
     const nextVid = videoRefs.current[(active + 1) % EXAMPLE_CLIPS.length];
     if (nextVid) nextVid.preload = "auto";
   }, [active, playing]);

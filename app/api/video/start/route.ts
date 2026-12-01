@@ -3,7 +3,7 @@ import RunwayML from "@runwayml/sdk";
 import type { ImageToVideoCreateParams } from "@runwayml/sdk/resources";
 import { buildPrompts, type GenerationParams } from "@/lib/runway";
 import { isVeoModel } from "@/lib/models";
-import { runwayErrorResponse } from "@/lib/runwayError";
+import { creditBalanceOrNull, runwayErrorResponse } from "@/lib/runwayError";
 
 export const maxDuration = 90;
 
@@ -51,8 +51,8 @@ export async function POST(req: NextRequest) {
   try {
     const client = new RunwayML({ apiKey, timeout: 25_000 });
     const task = await client.imageToVideo.create(createParams);
-    // Balance snapshot is best-effort — don't let it block or fail the generation
-    const creditsBefore = await client.organization.retrieve().then(r => r.creditBalance).catch(() => null);
+    // Balance snapshot is best-effort: don't let it fail the generation
+    const creditsBefore = await creditBalanceOrNull(client);
     return NextResponse.json({ taskId: task.id, creditsBefore });
   } catch (e: unknown) {
     return runwayErrorResponse(e, "Failed to start video generation");

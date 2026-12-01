@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import type RunwayML from "@runwayml/sdk";
 import { APIConnectionError, APIConnectionTimeoutError, APIError, TaskFailedError, TaskTimedOutError } from "@runwayml/sdk";
 import { kindForFailureCode, kindForHttpStatus, OUT_OF_CREDITS_MESSAGE, type ApiErrorBody, type ErrorKind } from "./generationError";
 
@@ -47,4 +48,17 @@ export function classifyRunwayError(e: unknown, fallbackMessage: string): Classi
 export function runwayErrorResponse(e: unknown, fallbackMessage: string) {
   const { status, ...body } = classifyRunwayError(e, fallbackMessage);
   return NextResponse.json(body, { status });
+}
+
+/**
+ * The key's credit balance, or null when Runway won't say. Cost snapshots must not fail a paid generation,
+ * so the lookup error is logged here instead of thrown, and the UI shows the cost as unmeasured.
+ */
+export async function creditBalanceOrNull(client: RunwayML): Promise<number | null> {
+  try {
+    return (await client.organization.retrieve()).creditBalance;
+  } catch (e: unknown) {
+    console.warn("Runway credit balance lookup failed; this generation's cost won't be reported", e);
+    return null;
+  }
 }
