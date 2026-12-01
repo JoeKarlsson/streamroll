@@ -125,7 +125,9 @@ async function localBlobURL(
         const blob = new Blob([await hit.arrayBuffer()], { type: mimeType });
         return URL.createObjectURL(blob);
       }
-    } catch {}
+    } catch (error) {
+      console.warn(`FFmpeg cache unreadable, downloading ${path} instead`, error);
+    }
   }
 
   // Cache miss → stream so we can report download progress
@@ -158,7 +160,9 @@ async function localBlobURL(
     try {
       const cache = await caches.open("streamroll-ffmpeg-v1");
       await cache.put(path, new Response(buffer.slice(0), { headers: { "content-type": mimeType } }));
-    } catch {}
+    } catch (error) {
+      console.warn(`Couldn't cache ${path}; the next visit downloads it again`, error);
+    }
   }
 
   return URL.createObjectURL(new Blob([buffer], { type: mimeType }));
