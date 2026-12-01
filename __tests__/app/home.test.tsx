@@ -78,8 +78,6 @@ describe("Home with a restored session", () => {
 
   it("a video made after the before-balance read failed shows its cost as an estimate, not the poster again", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
-    // jsdom has no Web Animations; the step indicator pulses when the video lands.
-    Element.prototype.animate = vi.fn() as unknown as Element["animate"];
     try {
       localStorage.setItem("runway_api_key", "key_test");
       seedSession({ step: "review" });
