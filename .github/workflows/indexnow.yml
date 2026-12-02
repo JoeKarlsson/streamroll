@@ -1,0 +1,20 @@
+name: IndexNow
+
+# Vercel's GitHub integration deploys main and reports each deployment back to GitHub.
+# Once a production deploy succeeds, IndexNow (Bing, Yandex and others) recrawls every
+# page in the sitemap.
+on:
+  deployment_status:
+
+permissions: {}
+
+jobs:
+  indexnow:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment.environment == 'Production'
+    runs-on: ubuntu-latest
+    steps:
+      # The key is public by design: IndexNow checks it against public/<key>.txt
+      - uses: JoeKarlsson/.github/indexnow/submit@7efbc74c5aad78d4eb293b6f3d3f9f8bacd05e30
+        with:
+          host: streamroll.joekarlsson.com
+          key: 013513ddefadd8971c6248fb736da1e0
