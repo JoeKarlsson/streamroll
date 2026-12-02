@@ -11,6 +11,7 @@ Verdicts Joe has given on this project. Read before changing what they cover.
 ## 2026-11-18 (domain)
 
 - **The site lives at streamroll.joekarlsson.com, hosted on Vercel.** GitHub Pages was considered and rejected: Runway's API refuses browser CORS calls, so the /api routes need a server, and Pages can't send the COOP/COEP headers ffmpeg.wasm needs. streamroll.vercel.app redirects to the custom domain.
+- **2026-12-02: still Vercel, even though every other site is on Pages.** Joe asked about moving for consistency; the same blockers held (plus the Plausible rewrites and the Markdown `proxy.ts`), and he said "keep it on vercel". What it shares with the other sites is the deploy flow: a push to main ships it and tells IndexNow.
 
 ## 2026-11-27 (credits)
 
