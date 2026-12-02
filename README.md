@@ -70,7 +70,8 @@ Audio mixing runs client-side with FFmpeg.wasm, served from the gitignored
 images with Runway. It writes 1920×1080 PNGs, while the site serves 640×360
 JPEGs, so convert what it makes before committing; it spends credits.
 
-It deploys to Vercel with `vercel`. No environment variables are needed there,
+It deploys to Vercel on every push to `main` (not `vercel --prod`, which skips
+the IndexNow step below). No environment variables are needed there,
 since every visitor brings their own key. After each production deploy,
 `.github/workflows/indexnow.yml` sends the sitemap to IndexNow (Bing, Yandex and
 others); its key file is `public/013513ddefadd8971c6248fb736da1e0.txt`.

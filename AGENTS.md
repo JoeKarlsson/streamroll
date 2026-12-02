@@ -14,5 +14,6 @@ This project is deployed on Vercel under the account `joekarlsson1@gmail.com` (s
 
 - Live URL: https://streamroll.joekarlsson.com
 - No environment variables are required — the app is BYOK (users supply their own Runway API key in the browser via `/setup`)
-- To deploy: `vercel` (preview) or `vercel --prod` (production)
+- To deploy to production: push to `main`. Vercel's GitHub integration deploys it and reports the deployment to GitHub, which runs `.github/workflows/indexnow.yml`. Don't use `vercel --prod`: a CLI deploy isn't reported to GitHub, so IndexNow never hears about it.
+- For a preview: push a branch, or run `vercel`
 - To link on a new machine: `vercel login` with `joekarlsson1@gmail.com`, then `vercel link --scope joekarlsson1gmailcoms-projects`
