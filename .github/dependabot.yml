@@ -11,7 +11,11 @@ updates:
       # typescript-eslint (via eslint-config-next) refuses TypeScript 7; lift once it supports 7.
       - dependency-name: typescript
         update-types: ["version-update:semver-major"]
+    cooldown:
+      default-days: 7
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
