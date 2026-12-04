@@ -13,7 +13,7 @@ describe("classifyRunwayError", () => {
   it.each([
     ["an invalid key (401)", apiError(401, "Invalid API key"), 401, "auth"],
     ["an empty balance (400 about credits)", apiError(400, "You do not have enough credits to run this task."), 400, "credits"],
-    ["any other 400", apiError(400, "promptText is too long"), 400, "other"],
+    ["any other 400", apiError(400, "promptText is too long"), 400, "invalid_input"],
     ["a rate limit (429)", apiError(429, "Too many requests"), 429, "rate_limit"],
     ["Runway shedding load (503)", apiError(503, "Service unavailable"), 502, "other"],
     ["Runway overloaded (504)", apiError(504, "Gateway timeout"), 504, "timeout"],
@@ -47,5 +47,20 @@ describe("classifyRunwayError", () => {
 
   it("shows Runway's own error text, not the status and raw JSON", () => {
     expect(classifyRunwayError(runwayBody(400, "promptText is too long"), "fallback").error).toBe("promptText is too long");
+  });
+
+  // 2026-11-30: three visitors got Runway's bare "Validation of body failed" at the video stage, counted as kind=other.
+  it("names the input Runway refused, and gives analytics only the field names", () => {
+    const body = {
+      error: "Validation of body failed",
+      docUrl: "https://docs.dev.runwayml.com/api",
+      issues: [{ code: "custom", path: ["promptImage"], message: "Invalid asset aspect ratio. width / height ratio must be between 0.5 and 2." }],
+    };
+    expect(classifyRunwayError(APIError.generate(400, body, undefined, new Headers()), "fallback")).toEqual({
+      status: 400,
+      kind: "invalid_input",
+      code: "promptImage",
+      error: "Runway refused this request: promptImage: Invalid asset aspect ratio. width / height ratio must be between 0.5 and 2.",
+    });
   });
 });

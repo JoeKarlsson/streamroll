@@ -4,6 +4,8 @@ export type ErrorKind =
   | "credits"
   | "rate_limit"
   | "moderation"
+  // Runway refused one of the request's inputs (HTTP 400): the prompt, the image or a setting.
+  | "invalid_input"
   | "timeout"
   | "runway_failed"
   | "network"
@@ -21,12 +23,13 @@ export type GenerationStage = "image" | "regenerate" | "video" | "poster" | "can
 export interface ApiErrorBody {
   error: string;
   kind: ErrorKind;
-  /** Runway's task failureCode, when Runway gave one. */
+  /** Runway's task failureCode, or the rejected input fields ("promptText", "promptImage") for invalid_input. */
   code?: string;
 }
 
 export function kindForHttpStatus(status: number): ErrorKind {
   if (status === 401 || status === 403) return "auth";
+  if (status === 400) return "invalid_input";
   if (status === 429) return "rate_limit";
   if (status === 408 || status === 504) return "timeout";
   return "other";

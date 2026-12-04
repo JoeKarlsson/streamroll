@@ -36,6 +36,13 @@ export async function POST(req: NextRequest) {
 
   const { videoPrompt: generatedVideoPrompt } = buildPrompts(params);
   const videoPrompt = body.videoPromptOverride ?? generatedVideoPrompt;
+  // Runway caps promptText at 1000 UTF-16 code units; redo notes and an edited prompt can push past it.
+  if (videoPrompt.length > 1000) {
+    return NextResponse.json({
+      error: `The video prompt is ${videoPrompt.length} characters and Runway takes at most 1000. Shorten your notes or the edited prompt, then try again.`,
+      kind: "invalid_input", code: "promptText",
+    }, { status: 400 });
+  }
   const model = params.videoModel ?? "gen4_turbo";
   const { duration } = params;
   let createParams: ImageToVideoCreateParams;

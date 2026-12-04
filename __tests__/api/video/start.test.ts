@@ -117,6 +117,16 @@ describe("POST /api/video/start", () => {
     );
   });
 
+  it("refuses a prompt over Runway's 1000-character limit without calling Runway", async () => {
+    const res = await POST(makeRequest(
+      { imageUrl: "https://cdn.example.com/image.png", videoPromptOverride: "x".repeat(1001) },
+      { "x-runway-key": "key123" }
+    ));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ kind: "invalid_input", code: "promptText", error: expect.stringMatching(/1001 characters.*at most 1000/) });
+    expect(mockImageToVideoCreate).not.toHaveBeenCalled();
+  });
+
   it("passes Runway's 429 through with kind rate_limit", async () => {
     mockImageToVideoCreate.mockRejectedValueOnce(new RateLimitError(429, { error: "rate limited" }, "rate limited", new Headers()));
     const res = await POST(makeRequest(

@@ -12,6 +12,17 @@ function runwayErrorText(body: unknown): string | undefined {
   return typeof text === "string" && text.trim() ? text : undefined;
 }
 
+// A 400's top-level error is just "Validation of body failed"; each issue names the field and what's wrong
+// (https://docs.dev.runwayml.com/errors/troubleshooting/).
+function runwayIssues(body: unknown): { field: string; message: string }[] {
+  const issues = (body as { issues?: unknown } | null | undefined)?.issues;
+  if (!Array.isArray(issues)) return [];
+  return issues.map((i: { path?: unknown; message?: unknown }) => ({
+    field: Array.isArray(i.path) && i.path.length ? i.path.join(".") : "request",
+    message: typeof i.message === "string" ? i.message : "invalid",
+  }));
+}
+
 /**
  * Maps a Runway SDK error to the HTTP status and kind our API returns: Runway's own 4xx passes through,
  * an upstream outage is 502, a timeout is 504, and a moderation rejection is 422.
@@ -35,11 +46,17 @@ export function classifyRunwayError(e: unknown, fallbackMessage: string): Classi
     // Runway reports an empty balance as a 400: "You do not have enough credits to run this task."
     const credits = /credit/i.test(runwayMessage) && e.status < 500;
     const kind: ErrorKind = credits ? "credits" : kindForHttpStatus(e.status);
+    const issues = kind === "invalid_input" ? runwayIssues(e.error) : [];
+    const fields = [...new Set(issues.map((i) => i.field))].join(",");
     // Runway's 502/503 mean it is shedding load; we pass that on as a bad gateway, keeping 504 as a timeout.
     return {
       status: e.status === 504 ? 504 : e.status >= 500 ? 502 : e.status,
       kind,
-      error: credits ? OUT_OF_CREDITS_MESSAGE : runwayMessage,
+      error: credits ? OUT_OF_CREDITS_MESSAGE
+        : issues.length ? `Runway refused this request: ${issues.map((i) => `${i.field}: ${i.message}`).join("; ")}`
+        : runwayMessage,
+      // Field names only: an issue's message can quote the prompt, and `code` goes to analytics.
+      ...(fields ? { code: fields } : {}),
     };
   }
   return { status: 500, kind: "other", error };
