@@ -88,6 +88,7 @@ export function AdvancedSettings({ settings, isGenerating, accentColor }: { sett
                   <div className="text-sm font-medium text-neutral-300">Generate audio</div>
                   <div className="text-sm text-neutral-400 mt-0.5">Veo can auto-generate ambient sound &amp; music</div>
                 </div>
+                {/* ::before reaches 10px past the 24px track, a 44px tap target that looks the same */}
                 <button
                   type="button"
                   role="switch"
@@ -95,7 +96,7 @@ export function AdvancedSettings({ settings, isGenerating, accentColor }: { sett
                   onClick={() => setAudio((v) => !v)}
                   disabled={isGenerating}
                   aria-label="Generate audio"
-                  className="relative w-11 h-6 rounded-full transition-colors disabled:opacity-50 shrink-0"
+                  className="relative w-11 h-6 rounded-full transition-colors disabled:opacity-50 shrink-0 before:absolute before:inset-x-0 before:-inset-y-2.5"
                   style={{ backgroundColor: audio ? accentColor : "#404040" }}
                 >
                   <div className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full transition-transform ${audio ? "translate-x-5" : ""}`} />

@@ -143,6 +143,39 @@ test("R25 focused text inputs show a visible outline on keyboard focus", async (
   }
 });
 
+test("R27 every link and button shows the 2px white ring on keyboard focus", async ({ page }) => {
+  await gotoQuiet(page, "/");
+  await openHomeDisclosures(page);
+  const controls = page.locator("a:visible, button:visible:not([disabled])").filter({ hasNot: page.locator("[inert]") });
+  for (const control of await controls.all()) {
+    await control.focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    if (!(await control.evaluate((el) => el === document.activeElement))) continue; // skip link and the like move focus elsewhere
+    await expect(control).toHaveCSS("outline-style", "solid");
+    await expect(control).toHaveCSS("outline-width", "2px");
+    // transition-colors fades the ring in over 175ms; toHaveCSS waits for it.
+    await expect(control).toHaveCSS("outline-color", "rgb(255, 255, 255)");
+  }
+});
+
+test("R28 the audio switch's tap target is 44px tall", async ({ page }) => {
+  await gotoQuiet(page, "/");
+  await page.getByRole("button", { name: "Advanced settings" }).click();
+  await page.getByRole("button", { name: /Veo 3\.1 Fast/ }).click();
+  const toggle = page.getByRole("switch", { name: "Generate audio" });
+  // elementFromPoint only sees the viewport.
+  await toggle.scrollIntoViewIfNeeded();
+  const box = (await toggle.boundingBox())!;
+  const centerX = box.x + box.width / 2;
+  const centerY = box.y + box.height / 2;
+  // 21px above and below the center is inside a 44px target and outside the 24px track.
+  for (const y of [centerY - 21, centerY + 21]) {
+    const hit = await page.evaluate(([x, y]) => document.elementFromPoint(x!, y!)?.getAttribute("role"), [centerX, y]);
+    expect(hit, `y=${y}`).toBe("switch");
+  }
+});
+
 test("R26 disclosures flip aria-expanded, and their panels are inert while closed", async ({ page }) => {
   await gotoQuiet(page, "/");
   for (const [name, panel] of DISCLOSURES) {

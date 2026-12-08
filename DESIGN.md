@@ -68,26 +68,28 @@ Headings use `text-wrap: balance`; paragraphs and list items `text-wrap: pretty`
 
 ## 6. Components
 
+Keyboard focus: one rule in `app/globals.css` (`@layer base`, `:focus-visible`) gives every control a 2px white outline at a 2px offset. Components move it only with utilities: the code block and prompt editor inset it (`focus-visible:-outline-offset-2`), the shuffle button sits inside its input (`focus-visible:outline-offset-0`), and drop zones ring their label (`has-[:focus-visible]:`). `transition-colors` fades the ring in over 175ms. Don't add per-component focus classes for the default ring. `e2e/a11y.spec.ts` R27 checks every home-page link and button.
+
 ### Buttons
 
 | Variant | Rest | Hover | Pressed | Keyboard focus | Disabled |
 | --- | --- | --- | --- | --- | --- |
-| Primary (Generate, setup submit) | white fill, black semibold, `rounded-lg`, `py-3.5` | neutral-200 fill | `scale-[0.97]`, 75ms (`classes.ts` `PRESS`) | browser default | 40% opacity, not-allowed cursor; while generating it stays full opacity and shows elapsed seconds |
-| Accent action (result panel) | style accent fill, black semibold | not styled | `scale-[0.97]` | browser default | not styled |
-| Outline secondary (Surprise me, result actions) | neutral-300 text, neutral-700 border | white text, neutral-500 border | not styled | browser default | 40% or 50% opacity |
-| Text button (Start over, More themes, disclosure) | neutral-300 or 400 text | white | not styled | browser default | not styled |
+| Primary (Generate, setup submit) | white fill, black semibold, `rounded-lg`, `py-3.5` | neutral-200 fill | `scale-[0.97]`, 75ms (`classes.ts` `PRESS`) | 2px white outline, 2px offset | 40% opacity, not-allowed cursor; while generating it stays full opacity and shows elapsed seconds |
+| Accent action (result panel) | style accent fill, black semibold | not styled | `scale-[0.97]` | 2px white outline, 2px offset | not styled |
+| Outline secondary (Surprise me, result actions) | neutral-300 text, neutral-700 border | white text, neutral-500 border | not styled | 2px white outline, 2px offset | 40% or 50% opacity |
+| Text button (Start over, More themes, disclosure) | neutral-300 or 400 text | white | not styled | 2px white outline, 2px offset | not styled |
 | Video pause/play | 44px square, neutral-950 fill, neutral-700 border | white icon | not styled | 2px white outline, 2px offset | n/a |
-| Copy (code block) | neutral-400 `text-xs` | white | not styled | browser default | n/a |
-| Audio switch | 44x24 pill, `#404040` off, accent on, white knob | not styled | not styled | browser default | 50% opacity |
+| Copy (code block) | neutral-400 `text-xs` | white | not styled | 2px white outline, 2px offset | n/a |
+| Audio switch | 44x24 pill with a 44px-tall invisible `::before` hit area, `#404040` off, accent on, white knob | not styled | not styled | 2px white outline, 2px offset | 50% opacity |
 
 ### Selectable tiles and options
 
 | Variant | Rest | Hover | Pressed | Keyboard focus | Disabled |
 | --- | --- | --- | --- | --- | --- |
-| Theme tile (`ThemeTile.tsx`) | 16:9 image, neutral-950 caption, `#262626` 1px border | description fades in over the image on `black/80` after 150ms | not styled | description shows at once; ring is browser default | 50% opacity |
+| Theme tile (`ThemeTile.tsx`) | 16:9 image, neutral-950 caption, `#262626` 1px border | description fades in over the image on `black/80` after 150ms | not styled | description shows at once, plus the white ring | 50% opacity |
 | Theme tile, selected | 2px accent border, "✓" and bold white label | same | not styled | same | 50% opacity |
-| Option card (model, duration, mode) | `#262626` border, `#e5e7eb` or `#a3a3a3` label | not styled | not styled | browser default | 50% opacity |
-| Option card, selected | accent border, 8% accent tint, accent label with "✓" | not styled | not styled | browser default | 50% opacity |
+| Option card (model, duration, mode) | `#262626` border, `#e5e7eb` or `#a3a3a3` label | not styled | not styled | 2px white outline, 2px offset | 50% opacity |
+| Option card, selected | accent border, 8% accent tint, accent label with "✓" | not styled | not styled | 2px white outline, 2px offset | 50% opacity |
 
 ### Inputs
 
@@ -101,10 +103,10 @@ Headings use `text-wrap: balance`; paragraphs and list items `text-wrap: pretty`
 
 | Variant | Rest | Hover | Pressed | Keyboard focus | Disabled |
 | --- | --- | --- | --- | --- | --- |
-| Header nav | neutral-500 `text-sm`, 44px tall | white | not styled | browser default | n/a |
-| Header nav, current | white, underlined | white | not styled | browser default | n/a |
-| Footer link | underlined, neutral-700 decoration | white text and decoration | not styled | browser default | n/a |
-| Inline link | underlined, offset 2px | white | not styled | browser default | n/a |
+| Header nav | neutral-500 `text-sm`, 44px tall | white | not styled | 2px white outline, 2px offset | n/a |
+| Header nav, current | white, underlined | white | not styled | 2px white outline, 2px offset | n/a |
+| Footer link | underlined, neutral-700 decoration | white text and decoration | not styled | 2px white outline, 2px offset | n/a |
+| Inline link | underlined, offset 2px | white | not styled | 2px white outline, 2px offset | n/a |
 | Skip link | screen-reader only | n/a | n/a | white box, black text, `rounded-lg`, top left | n/a |
 
 ### Status and feedback
@@ -146,9 +148,7 @@ From the code:
 
 ## 10. Known gaps
 
-- Most buttons, tiles, option cards, the audio switch and every link rely on the browser's default focus ring; only text inputs, the prompt editor, the drop zones, the saved-key cards, the video pause button, the skip link and the code block have a designed one (2px white outline).
 - Prestige's accent `#E50914` fails contrast: as a selected label on its own 8% tint it is about 4.0:1, and black button text on it is about 4.4:1, both under 4.5:1 for `text-sm`.
-- The audio switch is 24px tall, under the 44px target the rest of the page keeps.
 - Pressed states exist only where `PRESS` is used; hover is not styled on option cards or accent buttons.
 - Disabled is not styled on accent result buttons or text buttons.
 - Tailwind neutral shades other than 500 are Tailwind v4 defaults, not set in this repo; their hex values are not listed here.

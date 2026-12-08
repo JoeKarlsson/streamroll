@@ -43,7 +43,7 @@ export function ServiceNameFields({ settings, isGenerating }: { settings: IntroS
             disabled={isGenerating}
             aria-label="Shuffle tagline"
             title="Shuffle tagline"
-            className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-neutral-400 hover:text-white transition-colors disabled:opacity-40 text-base leading-none focus-visible:outline-2 focus-visible:outline-white"
+            className="absolute right-0 top-1/2 -translate-y-1/2 w-11 h-11 flex items-center justify-center rounded-lg text-neutral-400 hover:text-white transition-colors disabled:opacity-40 text-base leading-none focus-visible:outline-offset-0"
           >
             <span aria-hidden="true">↺</span>
           </button>

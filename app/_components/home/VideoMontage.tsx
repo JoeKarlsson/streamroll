@@ -84,7 +84,7 @@ export function VideoMontage() {
         type="button"
         onClick={() => setUserPaused(!paused)}
         aria-label={paused ? "Play background video" : "Pause background video"}
-        className="absolute top-3 right-3 z-20 grid place-items-center w-11 h-11 rounded-lg border border-neutral-700 bg-neutral-950 text-neutral-300 hover:text-white transition-colors focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+        className="absolute top-3 right-3 z-20 grid place-items-center w-11 h-11 rounded-lg border border-neutral-700 bg-neutral-950 text-neutral-300 hover:text-white transition-colors"
       >
         <svg aria-hidden="true" viewBox="0 0 16 16" width="16" height="16" fill="currentColor" className={`[grid-area:1/1] transition-opacity duration-150 ${paused ? "opacity-0" : ""}`}>
           <rect x="3" y="2" width="3.5" height="12" /><rect x="9.5" y="2" width="3.5" height="12" />

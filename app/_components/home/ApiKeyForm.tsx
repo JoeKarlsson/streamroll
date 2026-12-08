@@ -43,7 +43,7 @@ export function ApiKeyForm({ apiKeyInputRef }: { apiKeyInputRef: RefObject<HTMLI
         <div
           ref={apiKeyStatusRef}
           tabIndex={-1}
-          className="flex items-center gap-3 px-3 py-1 rounded-lg border focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+          className="flex items-center gap-3 px-3 py-1 rounded-lg border"
           style={{ borderColor: "#14532d", backgroundColor: "#052e1620" }}
         >
           <p role="status" className="text-sm text-green-400 flex-1">

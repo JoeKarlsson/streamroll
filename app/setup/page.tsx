@@ -125,7 +125,7 @@ export default function SetupPage() {
                     <div
                       ref={savedKeyRef}
                       tabIndex={-1}
-                      className="flex items-center gap-3 bg-neutral-900 border border-neutral-700 rounded-lg px-4 py-3 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+                      className="flex items-center gap-3 bg-neutral-900 border border-neutral-700 rounded-lg px-4 py-3"
                     >
                       <span className="text-green-400 text-sm whitespace-nowrap">✓ API key saved</span>
                       <span className="flex-1 min-w-0 text-neutral-500 text-sm truncate">
@@ -151,7 +151,7 @@ export default function SetupPage() {
                           aria-label="Runway API key"
                           aria-describedby="api-key-privacy"
                           autoComplete="off"
-                          className="flex-1 min-w-0 min-h-11 bg-neutral-900 border border-neutral-700 rounded-lg px-4 text-white text-base sm:text-sm placeholder:text-neutral-500 focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2"
+                          className="flex-1 min-w-0 min-h-11 bg-neutral-900 border border-neutral-700 rounded-lg px-4 text-white text-base sm:text-sm placeholder:text-neutral-500"
                         />
                         <button
                           type="submit"

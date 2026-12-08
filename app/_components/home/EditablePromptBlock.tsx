@@ -64,7 +64,7 @@ export function EditablePromptBlock({
         aria-labelledby={labelId}
         value={active}
         onChange={e => onChange(e.target.value === generated ? null : e.target.value)}
-        className="block w-full px-3 py-2.5 text-base sm:text-xs font-mono leading-relaxed bg-neutral-950 text-neutral-300 resize-none [field-sizing:content] focus-visible:outline-2 focus-visible:outline-white focus-visible:-outline-offset-2 focus:text-neutral-100 hover:bg-neutral-900 transition-colors cursor-text"
+        className="block w-full px-3 py-2.5 text-base sm:text-xs font-mono leading-relaxed bg-neutral-950 text-neutral-300 resize-none [field-sizing:content] focus-visible:-outline-offset-2 focus:text-neutral-100 hover:bg-neutral-900 transition-colors cursor-text"
         style={{ overflow: "hidden", minHeight: "4rem" }}
         spellCheck={false}
       />

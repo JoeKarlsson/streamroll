@@ -51,7 +51,7 @@ export function CodeBlock({ code, lang }: { code: string; lang: string }) {
       <pre
         tabIndex={0}
         aria-label={`${lang} code`}
-        className="p-4 text-xs text-neutral-300 font-mono leading-relaxed overflow-x-auto bg-neutral-950 whitespace-pre focus-visible:outline-2 focus-visible:outline-white focus-visible:-outline-offset-2"
+        className="p-4 text-xs text-neutral-300 font-mono leading-relaxed overflow-x-auto bg-neutral-950 whitespace-pre focus-visible:-outline-offset-2"
       >
         <code>{code}</code>
       </pre>
