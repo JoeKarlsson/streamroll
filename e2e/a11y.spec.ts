@@ -146,7 +146,8 @@ test("R25 focused text inputs show a visible outline on keyboard focus", async (
 test("R27 every link and button shows the 2px white ring on keyboard focus", async ({ page }) => {
   await gotoQuiet(page, "/");
   await openHomeDisclosures(page);
-  const controls = page.locator("a:visible, button:visible:not([disabled])").filter({ hasNot: page.locator("[inert]") });
+  const controls = page.locator("a:visible, button:visible:not([disabled])");
+  let checked = 0;
   for (const control of await controls.all()) {
     await control.focus();
     await page.keyboard.press("Shift+Tab");
@@ -156,7 +157,10 @@ test("R27 every link and button shows the 2px white ring on keyboard focus", asy
     await expect(control).toHaveCSS("outline-width", "2px");
     // transition-colors fades the ring in over 175ms; toHaveCSS waits for it.
     await expect(control).toHaveCSS("outline-color", "rgb(255, 255, 255)");
+    checked++;
   }
+  // Guards against the skip above quietly passing every control.
+  expect(checked).toBeGreaterThan(20);
 });
 
 test("R28 the audio switch's tap target is 44px tall", async ({ page }) => {
