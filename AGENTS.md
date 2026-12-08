@@ -17,3 +17,4 @@ This project is deployed on Vercel under the account `joekarlsson1@gmail.com` (s
 - To deploy to production: push to `main`. Vercel's GitHub integration deploys it and reports the deployment to GitHub, which runs `.github/workflows/indexnow.yml`. Don't use `vercel --prod`: a CLI deploy isn't reported to GitHub, so IndexNow never hears about it.
 - For a preview: push a branch, or run `vercel`
 - To link on a new machine: `vercel login` with `joekarlsson1@gmail.com`, then `vercel link --scope joekarlsson1gmailcoms-projects`
+- To check a deploy went live: wait for its GitHub deployment status (`gh api repos/JoeKarlsson/streamroll/deployments`), then fetch the live page once, not in a loop: on 2026-12-08 fetching it every 15 seconds made Vercel's automatic bot protection challenge the whole home connection for about 10 minutes, so Joe, Gatus and crawlers all got 403s.
