@@ -55,18 +55,29 @@ Headings use `text-wrap: balance`; paragraphs and list items `text-wrap: pretty`
 - **Hero band:** full bleed, height `clamp(220px, 36vw, 500px)` (`HeroBand.tsx`); "Works with" overlaps it by `-mt-10`.
 - **Spacing:** Tailwind's 4px scale. Studio sections sit `space-y-10` apart; tile grids `gap-2`; the footer `pt-6 pb-12`.
 - **Grids:** style tiles `grid-cols-2`, `sm:grid-cols-3`, `lg:grid-cols-4` (`StylePicker.tsx`); How it works `grid-cols-2 sm:grid-cols-4` (`HowItWorks.tsx`); service name and tagline `sm:grid-cols-2` (`ServiceNameFields.tsx`).
-- **Breakpoints:** Tailwind defaults (`sm` 640px, `lg` 1024px); no custom ones.
-- **Phone:** two style tiles per row, inputs at 16px so iOS doesn't zoom, every tap target `min-h-11` (44px).
-- **2560 px:** the hero band and its film grain run edge to edge; everything else stays in the 42rem column with wide empty margins.
+- Breakpoints, phone and wide-screen behavior are in Responsive behavior below.
 
-## 5. Shapes and depth
+## 5. Responsive behavior
+
+Mobile first: Tailwind v4 default breakpoints (`sm` 640px, `lg` 1024px) plus one arbitrary `min-[360px]`; `app/globals.css` has no breakpoint media queries of its own and there are no container queries or JS width checks.
+
+- **Breakpoints:**
+  - **360px** (`app/_components/home/AdvancedSettings.tsx:44`, `:62`): image and video model options go from one column to two.
+  - **640px `sm`:** style tiles go from two to three across (`app/_components/home/StylePicker.tsx:30`, `:76`); video models go to three (`AdvancedSettings.tsx:62`); How it works goes from a 2 by 2 grid to four across and shows the connecting line between steps (`app/_components/home/HowItWorks.tsx:5`, `:14`); service name and tagline sit side by side (`app/_components/home/ServiceNameFields.tsx:7`); the duration buttons add the time estimate after the credit cost (`app/_components/home/DurationPicker.tsx:31`); the prompt textarea and the setup key input drop from 16px to 12px and 14px text (`app/_components/home/EditablePromptBlock.tsx:67`, `app/setup/page.tsx:154`). Inputs stay 16px below `sm` so iOS doesn't zoom.
+  - **1024px `lg`:** style tiles go four across (`StylePicker.tsx:30`, `:76`).
+  - The header doesn't collapse into a menu; its links wrap (`flex-wrap`, `app/_components/SiteHeader.tsx:19`).
+- **Phone (390 px) and 320 px:** checked headless 2026-12-08 on a local production build (home, how-it-works, setup, about): no page scrolls sideways at either width. The how-it-works code blocks are wider than the screen and scroll inside their own focusable `overflow-x-auto` frame (`app/how-it-works/CodeBlock.tsx:54`). The hero band shrinks to its 220px floor (`clamp(220px, 36vw, 500px)`, `app/_components/home/HeroBand.tsx:6`) and the clips crop with `object-cover` (`VideoMontage.tsx:78`).
+- **Wide (2560 px):** every page is one `max-w-2xl` (42rem) column (`SiteHeader.tsx:19`, `Studio.tsx:58`); the hero band and its film grain run edge to edge at its 500px cap, and the rest is empty margin. No sideways scroll at 1440 or 2560.
+- **Touch:** controls use `min-h-11` (44px) or `w-11 h-11`, including header and footer links (`SiteHeader.tsx:24`, `:34`, `app/_components/SiteFooter.tsx:5`); checkboxes are 16px but sit inside a 44px-tall label (`app/_components/home/ApiKeyForm.tsx:88`). Measured at 390: header "About" is 38 by 44px and "r/PleX" 40 by 44px, short of 44 wide but full height. Links inside prose (credits, "Get started", "Runway API") keep their text height. Tailwind v4's `hover:` variant only applies under `(hover: hover)`, so touch screens don't get sticky hover states; there are no `pointer: coarse` rules.
+
+## 6. Shapes and depth
 
 - **Corners:** `rounded-lg` (0.5rem) on buttons, inputs, tiles, alerts and code blocks; `rounded-xl` on result media (`ResultPanel.tsx`); `rounded` (0.25rem) on secondary outline buttons; `rounded-full` on step circles, the audio switch and the progress track.
 - **Borders:** 1px neutral-700 on controls, neutral-800 on cards, `#262626` on idle tiles; selected tiles and options take a 2px (tiles) or 1px (options) border in the style accent.
 - **Shadows:** none.
 - **Texture:** a fixed full-page SVG fractal-noise film grain at 3.2% opacity over the home page (`FilmGrain.tsx`); the hero has top and bottom `#080808` scrims and 64px side vignettes (`HeroBand.tsx`, kept per `DECISIONS.md`).
 
-## 6. Components
+## 7. Components
 
 Keyboard focus: one rule in `app/globals.css` (`@layer base`, `:focus-visible`) gives every control a 2px white outline at a 2px offset. Components move it only with utilities: the code block and prompt editor inset it (`focus-visible:-outline-offset-2`), the shuffle button sits inside its input (`focus-visible:outline-offset-0`), and drop zones ring their label (`has-[:focus-visible]:`). `transition-colors` fades the ring in over 175ms. Don't add per-component focus classes for the default ring. `e2e/a11y.spec.ts` R27 checks every home-page link and button.
 
@@ -116,14 +127,14 @@ Keyboard focus: one rule in `app/globals.css` (`@layer base`, `:focus-visible`) 
 - **Error box**: red-950 fill, red-800 border, red-300 text, `rounded-lg`, `role="alert"`; a credits error adds an "Add credits at Runway" button (`DECISIONS.md`, 2026-11-27).
 - **No-credits notice**: amber-950 fill, amber-700 border, amber-200 text above Generate (`NoCreditsNotice.tsx`).
 
-## 7. Motion
+## 8. Motion
 
 - Tokens: `--ease-enter: cubic-bezier(0.22, 1, 0.36, 1)`, `--ease-exit: cubic-bezier(0.3, 0, 0.6, 0.6)`, default transition 175ms on the enter curve (`app/globals.css`).
 - What animates: color transitions on hover (175ms); primary press squash to 0.97 in 75ms; disclosures grow open in 220ms on the enter curve and fold shut in 175ms (`Collapsible.tsx`); the theme-tile description fades in after a 150ms hover delay (200ms) and out in 100ms; pause/play icons crossfade in 150ms; hero clips crossfade over 700ms (`VideoMontage.tsx`); the progress fill scales over 300ms; a finished step pulses once (300ms).
 - The hero montage plays muted, pauses when scrolled out of view, and has a visible pause button. Nothing animates on scroll.
 - Reduced motion: `app/globals.css` sets every transition to 0s and turns off animations; the montage starts paused on its poster; `pulseOnce` checks the preference itself.
 
-## 8. Do's and don'ts
+## 9. Do's and don'ts
 
 From `DECISIONS.md`:
 
@@ -140,13 +151,13 @@ From the code:
 - Every control at least 44px tall (`min-h-11`).
 - Mono only for code and the API key.
 
-## 9. Example prompts
+## 10. Example prompts
 
 1. "Add a new option group to `AdvancedSettings.tsx`: a `text-sm font-medium text-neutral-300` heading, then option cards in a `flex gap-2` row with `rounded-lg` 1px `#262626` borders; the selected one takes the style accent border, an `accentColor + "15"` tint, an accent label and a '✓'. Disable at 50% opacity while generating."
 2. "Add a secondary action to the result panel: `min-h-11 px-4 rounded text-sm text-neutral-300 border border-neutral-700`, `hover:border-neutral-500`, no fill, beside the accent-filled primary action that uses black text and the `PRESS` squash."
 3. "Add a new page: `max-w-2xl px-4` column, `text-3xl font-bold mb-3` title, `max-w-[65ch] text-neutral-400 leading-relaxed` paragraphs, `text-lg font-semibold text-white` section headings, and link it in both `SiteHeader.tsx` and `SiteFooter.tsx`."
 
-## 10. Known gaps
+## 11. Known gaps
 
 - Prestige's accent `#E50914` fails contrast: as a selected label on its own 8% tint it is about 4.0:1, and black button text on it is about 4.4:1, both under 4.5:1 for `text-sm`.
 - Pressed states exist only where `PRESS` is used; hover is not styled on option cards or accent buttons.
