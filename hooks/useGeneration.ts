@@ -322,6 +322,7 @@ export function useGeneration({ settings, apiKey, keyLoaded, uploadedUri, onMiss
         const dataUri = await renderCanvasLogo(style, name, tagline);
         imageTimeRef.current = Date.now() - imageStart;
         await showGeneratedPoster(dataUri);
+        track("Logo Generated", { style, image_model: "canvas" });
         if (genMode === "image-only") {
           setTimings({ image: imageTimeRef.current, video: 0 });
           setStep("done");
@@ -388,6 +389,7 @@ export function useGeneration({ settings, apiKey, keyLoaded, uploadedUri, onMiss
       imageTimeRef.current = Date.now() - imageStart;
       await showGeneratedPoster(imageData.imageUrl);
       imageCreditCostRef.current = imageData.creditCost;
+      track("Logo Generated", { style, image_model: imageModel });
       setStep("review");
     } catch (e) {
       const message = e instanceof Error ? e.message : "Something went wrong";

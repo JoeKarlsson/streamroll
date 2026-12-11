@@ -340,3 +340,17 @@ test("a poster whose cost Runway couldn't measure shows the estimate, and the To
   await expect(strip).toContainText(`Poster: ~${poster} cr`);
   await expect(strip).toContainText(`Total: ~${poster + 50} cr`);
 });
+
+// The poster funnel counts "Logo Generated"; canvas styles (Netflix etc.) drew their poster without it, so their downloads had no finished step.
+test("a canvas-style poster sends Logo Generated", async ({ page }) => {
+  await withSavedKey(page);
+  await blockApi(page);
+  await gotoQuiet(page, "/");
+  await page.getByRole("button", { name: "Bold red on black Netflix" }).click();
+  await page.locator("#service-name").fill("Joeflix");
+  await page.getByRole("button", { name: "Generate intro" }).click();
+  await expect(page.getByRole("button", { name: "Looks good, make the video" })).toBeVisible();
+  const sent = await page.evaluate(() =>
+    ((window.plausible as unknown as { q?: IArguments[] }).q ?? []).map((args) => Array.from(args)));
+  expect(sent).toContainEqual(["Logo Generated", { props: { style: "prestige", image_model: "canvas" } }]);
+});
