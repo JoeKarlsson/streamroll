@@ -70,7 +70,7 @@ export function useGeneration({ settings, apiKey, keyLoaded, uploadedUri, onMiss
     try { raw = sessionStorage.getItem(GEN_SESSION_KEY); } catch { /* storage blocked: nothing to restore */ }
     const saved = parseSavedGeneration(raw);
     if (saved) {
-      /* eslint-disable react-hooks/set-state-in-effect */
+      /* eslint-disable react-hooks/set-state-in-effect -- sessionStorage exists only in the browser, so the restore runs after hydration, not in a useState initializer */
       settings.restore(saved);
       if (saved.imageUrl) setImageUrl(saved.imageUrl);
       if (saved.videoUrl) setVideoUrl(saved.videoUrl);
@@ -81,8 +81,7 @@ export function useGeneration({ settings, apiKey, keyLoaded, uploadedUri, onMiss
       /* eslint-enable react-hooks/set-state-in-effect */
     }
     setSessionRestored(true);
-    // Runs once on mount; settings.restore only calls state setters.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on mount; settings.restore only calls state setters
   }, []);
 
   // Persist completed/error state to sessionStorage so navigation doesn't wipe results
