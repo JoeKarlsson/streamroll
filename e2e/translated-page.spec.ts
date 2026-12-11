@@ -22,10 +22,21 @@ async function translatePage(page: Page) {
   });
 }
 
+// Translating before React hydrates swaps the server text it expects for <font>, so hydration fails
+// with error #418 instead of reaching the click crash this spec is after; `load` can fire before hydration ends.
+async function waitUntilReactHydrated(page: Page) {
+  await page.waitForFunction(() =>
+    [...document.body.querySelectorAll("*:not(script, next-route-announcer)")].every((el) =>
+      Object.keys(el).some((key) => key.startsWith("__reactFiber$")),
+    ),
+  );
+}
+
 test("every home control still works on a translated page", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   await gotoQuiet(page, "/");
+  await waitUntilReactHydrated(page);
   await translatePage(page);
   const controls = page.locator("main button:visible");
   let clicked = 0;
