@@ -2,6 +2,7 @@ import type { IntroSettings } from "@/hooks/useIntroSettings";
 import Image from "next/image";
 import type { LogoMode } from "@/hooks/useIntroSettings";
 import type { useTitleCardUpload } from "@/hooks/useTitleCardUpload";
+import { CheckedLabel } from "./CheckedLabel";
 
 export function TitleCardSource({ settings, upload, isGenerating, accentColor }: {
   settings: IntroSettings; upload: ReturnType<typeof useTitleCardUpload>; isGenerating: boolean; accentColor: string;
@@ -25,8 +26,7 @@ export function TitleCardSource({ settings, upload, isGenerating, accentColor }:
               : { borderColor: "#262626", color: "#a3a3a3" }
             }
           >
-            {logoMode === m && <span aria-hidden="true">✓ </span>}
-            {m === "ai" ? "Generate with AI" : "Upload your own"}
+            <CheckedLabel active={logoMode === m} label={m === "ai" ? "Generate with AI" : "Upload your own"} />
           </button>
         ))}
       </div>

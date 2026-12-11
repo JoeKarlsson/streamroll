@@ -1,3 +1,5 @@
+import { CheckedLabel } from "./CheckedLabel";
+
 export function ThemeTile({ label, desc, image, active, color, disabled, onClick }: {
   label: string; desc: string; image: string; active: boolean; color: string; disabled: boolean; onClick: () => void;
 }) {
@@ -27,7 +29,7 @@ export function ThemeTile({ label, desc, image, active, color, disabled, onClick
         </span>
       </span>
       <span className={`block px-2 py-1.5 text-sm leading-tight ${active ? "font-bold text-white" : "font-medium text-neutral-300"}`}>
-        {active && <span aria-hidden="true">✓ </span>}{label}
+        <CheckedLabel active={active} label={label} />
       </span>
     </button>
   );

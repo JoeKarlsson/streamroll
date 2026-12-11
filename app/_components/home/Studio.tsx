@@ -86,9 +86,10 @@ export function Studio() {
           disabled={generateBlocked}
           className={`w-full min-h-11 font-semibold py-3.5 rounded-lg ${PRESS} disabled:cursor-not-allowed text-base bg-white text-black hover:bg-neutral-200 tabular-nums ${isGenerating ? "" : "disabled:opacity-40"}`}
         >
+          {/* Each label is its own keyed element so Chrome's page translation can't break the swap (see CheckedLabel) */}
           {isGenerating
-            ? <>Generating… <ElapsedSeconds since={genStartedAt} /></>
-            : isUploading
+            ? <span key="generating">Generating… <ElapsedSeconds since={genStartedAt} /></span>
+            : <span key="idle">{isUploading
             ? "Uploading…"
             : keyLoaded && !apiKey
             ? "Add your API key above to generate"
@@ -98,7 +99,7 @@ export function Studio() {
             ? "Animate my title card"
             : genMode === "image-only"
             ? "Generate title card"
-            : "Generate intro"}
+            : "Generate intro"}</span>}
         </button>
 
         {/* Disabled reason hint */}

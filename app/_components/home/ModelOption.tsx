@@ -1,3 +1,5 @@
+import { CheckedLabel } from "./CheckedLabel";
+
 export function ModelOption({ label, cost, desc, note, active, accentColor, disabled, onClick }: {
   label: string; cost: string; desc: string; note?: string | undefined; active: boolean; accentColor: string; disabled: boolean; onClick: () => void;
 }) {
@@ -15,7 +17,7 @@ export function ModelOption({ label, cost, desc, note, active, accentColor, disa
     >
       <div className="flex items-center justify-between gap-2 w-full mb-0.5">
         <span className={`min-w-0 ${active ? "font-bold" : "font-semibold"}`} style={active ? { color: accentColor } : { color: "#e5e7eb" }}>
-          {active && <span aria-hidden="true">✓ </span>}{label}
+          <CheckedLabel active={active} label={label} />
         </span>
         <span className="text-neutral-400 text-xs whitespace-nowrap shrink-0">{cost}</span>
       </div>

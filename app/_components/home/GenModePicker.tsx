@@ -1,5 +1,6 @@
 import type { IntroSettings } from "@/hooks/useIntroSettings";
 import type { GenMode } from "@/hooks/useIntroSettings";
+import { CheckedLabel } from "./CheckedLabel";
 
 /** Title card only, or the full intro: AI path only. */
 export function GenModePicker({ settings, isGenerating, accentColor }: { settings: IntroSettings; isGenerating: boolean; accentColor: string }) {
@@ -20,8 +21,7 @@ export function GenModePicker({ settings, isGenerating, accentColor }: { setting
           }
         >
           <div className={`text-sm ${genMode === m ? "font-semibold" : "font-medium"}`}>
-            {genMode === m && <span aria-hidden="true">✓ </span>}
-            {m === "image-only" ? "Title card only" : "Full intro"}
+            <CheckedLabel active={genMode === m} label={m === "image-only" ? "Title card only" : "Full intro"} />
           </div>
           <div className="text-sm mt-0.5 text-neutral-400">
             {m === "image-only"

@@ -1,5 +1,6 @@
 import type { IntroSettings } from "@/hooks/useIntroSettings";
 import { durationsFor } from "@/lib/models";
+import { CheckedLabel } from "./CheckedLabel";
 
 export function DurationPicker({ settings, isGenerating, accentColor, crPerSec, imageCrCost }: {
   settings: IntroSettings; isGenerating: boolean; accentColor: string; crPerSec: number; imageCrCost: number;
@@ -25,7 +26,7 @@ export function DurationPicker({ settings, isGenerating, accentColor, crPerSec, 
               }
             >
               <span className="text-base font-bold" style={active ? { color: accentColor } : { color: "#e5e7eb" }}>
-                {active && <span aria-hidden="true">✓ </span>}{d.label}
+                <CheckedLabel active={active} label={d.label} />
               </span>
               <span className="text-neutral-400 whitespace-nowrap">
                 {d.value * crPerSec + imageCrCost} cr<span className="hidden sm:inline">, {d.est}</span>

@@ -5,6 +5,7 @@ import { COLOR_SWATCHES, IMAGE_MODELS, TREATMENTS, VIDEO_MODELS, isVeoModel, vid
 import { Collapsible } from "../Collapsible";
 import { ModelOption } from "./ModelOption";
 import { INPUT_CLASS } from "./classes";
+import { CheckedLabel } from "./CheckedLabel";
 
 export function AdvancedSettings({ settings, isGenerating, accentColor }: { settings: IntroSettings; isGenerating: boolean; accentColor: string }) {
   const {
@@ -125,7 +126,7 @@ export function AdvancedSettings({ settings, isGenerating, accentColor }: { sett
                     }
                   >
                     <span className={`mb-0.5 ${active ? "font-semibold" : "font-medium"}`} style={active ? { color: accentColor } : { color: "#e5e7eb" }}>
-                      {active && <span aria-hidden="true">✓ </span>}{t.label}
+                      <CheckedLabel active={active} label={t.label} />
                     </span>
                     <span className="text-neutral-400">{t.desc}</span>
                   </button>
@@ -168,7 +169,7 @@ export function AdvancedSettings({ settings, isGenerating, accentColor }: { sett
                         outlineOffset: 2,
                       }}
                     >
-                      {active && "✓"}
+                      {active && <span>✓</span>}
                     </span>
                   </button>
                 );
