@@ -20,7 +20,8 @@ export default defineConfig({
   webServer: {
     command: `npm run build && npm start -- -p ${port}`,
     url: baseURL,
-    reuseExistingServer: !process.env.CI,
+    // Each worktree serves its own build: reusing a server already on the port would test another checkout.
+    reuseExistingServer: false,
     timeout: 300_000,
   },
 });
