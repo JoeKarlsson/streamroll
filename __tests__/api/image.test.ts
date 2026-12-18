@@ -44,6 +44,13 @@ describe("POST /api/image", () => {
     expect(res.status).toBe(400);
   });
 
+  it("refuses an image model it no longer offers before calling Runway", async () => {
+    const res = await POST(makeRequest({ name: "Netflix", imageModel: "gen4_image_turbo" }, { "x-runway-key": "key123" }));
+    expect(res.status).toBe(400);
+    expect(await res.json()).toMatchObject({ kind: "invalid_input", code: "imageModel" });
+    expect(generateLogoImage).not.toHaveBeenCalled();
+  });
+
   it("returns 401 when x-runway-key header is absent", async () => {
     const res = await POST(makeRequest({ name: "Netflix" }));
     expect(res.status).toBe(401);

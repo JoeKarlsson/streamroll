@@ -1,14 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { imageRatio, buildPrompts } from "@/lib/runway";
+import { imageRatio, buildPrompts, textToImageParams } from "@/lib/runway";
+import { IMAGE_MODELS } from "@/lib/models";
 import type { Style } from "@/lib/runway";
 
 describe("imageRatio", () => {
   it("returns 1920:1080 for gen4_image", () => {
     expect(imageRatio("gen4_image")).toBe("1920:1080");
-  });
-
-  it("returns 1920:1080 for gen4_image_turbo", () => {
-    expect(imageRatio("gen4_image_turbo")).toBe("1920:1080");
   });
 
   it("returns 1920:1088 for gpt_image_2", () => {
@@ -21,6 +18,24 @@ describe("imageRatio", () => {
 
   it("returns 1344:768 for gemini_2.5_flash", () => {
     expect(imageRatio("gemini_2.5_flash")).toBe("1344:768");
+  });
+});
+
+describe("textToImageParams", () => {
+  // Runway's text_to_image schema (docs.dev.runwayml.com/openapi.json, checked 2026-12-18) requires
+  // 1-3 referenceImages for these models. Streamroll has no reference image to send, so it can't offer them:
+  // gen4_image_turbo was offered and Runway refused every request with invalid_input on referenceImages.
+  const needsReferenceImages = ["gen4_image_turbo"];
+
+  it.each(IMAGE_MODELS.map((m) => m.id))("offers %s, which Runway runs from a prompt alone", (id) => {
+    expect(needsReferenceImages).not.toContain(id);
+    const params = textToImageParams(id, "A logo");
+    expect(params).toMatchObject({ model: id, promptText: "A logo", ratio: imageRatio(id) });
+    expect(params).not.toHaveProperty("referenceImages");
+  });
+
+  it("asks gpt_image_2 for an opaque background", () => {
+    expect(textToImageParams("gpt_image_2", "A logo")).toMatchObject({ background: "opaque" });
   });
 });
 

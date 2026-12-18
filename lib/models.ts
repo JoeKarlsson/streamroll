@@ -18,7 +18,6 @@ const VEO_DURATIONS: { value: Duration; label: string; est: string }[] = [
 // (lib/runway.ts imageRatio): gen4_image at 1080p, gpt_image_2 at its default high quality and 1K/2K size, gemini_image3_pro at 1K.
 export const IMAGE_MODELS: { id: ImageModel; label: string; group: "Runway" | "OpenAI" | "Google"; crCost: number; desc: string }[] = [
   { id: "gen4_image",        label: "Gen4 Image",         group: "Runway",  crCost: 8,  desc: "Creative, artistic style" },
-  { id: "gen4_image_turbo",  label: "Gen4 Turbo",         group: "Runway",  crCost: 2,  desc: "Faster, great quality" },
   { id: "gpt_image_2",       label: "GPT Image 2",        group: "OpenAI",  crCost: 20, desc: "Precise instruction-following" },
   { id: "gemini_image3_pro", label: "Gemini Image 3 Pro", group: "Google",  crCost: 20, desc: "Vivid, instruction-aware" },
   { id: "gemini_2.5_flash",  label: "Gemini 2.5 Flash",   group: "Google",  crCost: 5,  desc: "Fast, Google quality" },

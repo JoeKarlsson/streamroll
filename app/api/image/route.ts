@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import RunwayML from "@runwayml/sdk";
 import { generateLogoImage, type GenerationParams } from "@/lib/runway";
 import { creditBalanceOrNull, runwayErrorResponse } from "@/lib/runwayError";
+import { IMAGE_MODELS } from "@/lib/models";
 
 export const maxDuration = 300;
 
@@ -10,6 +11,11 @@ export async function POST(req: NextRequest) {
 
   if (!body.name?.trim()) {
     return NextResponse.json({ error: "Name is required" }, { status: 400 });
+  }
+
+  // A tab opened before a model was dropped can still send it; say so instead of passing it on to Runway.
+  if (body.imageModel !== undefined && !IMAGE_MODELS.some((m) => m.id === body.imageModel)) {
+    return NextResponse.json({ error: `Unknown image model: ${String(body.imageModel)}`, kind: "invalid_input", code: "imageModel" }, { status: 400 });
   }
 
   const apiKey = req.headers.get("x-runway-key") ?? "";

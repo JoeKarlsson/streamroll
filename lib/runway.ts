@@ -33,13 +33,25 @@ export type Style =
 
 export type Duration = 2 | 4 | 5 | 6 | 8 | 10;
 export type VideoModel = "gen4_turbo" | "gen4.5" | "veo3.1" | "veo3.1_fast";
-export type ImageModel = "gen4_image" | "gen4_image_turbo" | "gpt_image_2" | "gemini_image3_pro" | "gemini_2.5_flash";
+export type ImageModel = "gen4_image" | "gpt_image_2" | "gemini_image3_pro" | "gemini_2.5_flash";
 export type Treatment = "full-bleed" | "theatrical" | "minimal";
 
+/**
+ * The text-to-image request for a model. Built per model, without a cast, so the SDK's types catch a field
+ * Runway requires: gen4_image_turbo was offered here while it needs one to three referenceImages, and every
+ * pick of it came back as a 400.
+ */
+export function textToImageParams(model: ImageModel, promptText: string): Extract<TextToImageCreateParams, { model: ImageModel }> {
+  switch (model) {
+    case "gen4_image":        return { model, promptText, ratio: "1920:1080" };
+    case "gpt_image_2":       return { model, promptText, ratio: "1920:1088", background: "opaque" };
+    case "gemini_image3_pro": return { model, promptText, ratio: "1344:768" };
+    case "gemini_2.5_flash":  return { model, promptText, ratio: "1344:768" };
+  }
+}
+
 export function imageRatio(model: ImageModel): string {
-  if (model === "gpt_image_2") return "1920:1088";
-  if (model === "gemini_image3_pro" || model === "gemini_2.5_flash") return "1344:768";
-  return "1920:1080";
+  return textToImageParams(model, "").ratio;
 }
 
 const styleDescriptions: Record<Style, string> = {
@@ -310,14 +322,8 @@ export async function generateLogoImage(params: GenerationParams, apiKey: string
   const imagePrompt = imagePromptOverride ?? generatedPrompt;
   const imageModel = params.imageModel ?? "gen4_image";
 
-  const ratio = imageRatio(imageModel);
-  // A cast: TypeScript can't tie each model to its own ratios when both are unions.
-  const createParams = (imageModel === "gpt_image_2"
-    ? { model: "gpt_image_2", promptText: imagePrompt, ratio, background: "opaque" }
-    : { model: imageModel,    promptText: imagePrompt, ratio }) as TextToImageCreateParams;
-
   const task = await getClient(apiKey).textToImage
-    .create(createParams)
+    .create(textToImageParams(imageModel, imagePrompt))
     .waitForTaskOutput({ timeout: 270_000 });
 
   if (!task.output?.[0]) throw new Error("Image generation produced no output");
