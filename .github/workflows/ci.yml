@@ -10,6 +10,22 @@ permissions:
   contents: read
 
 jobs:
+  # Dependabot can bump package.json but not a container image, so the image tag comes from package-lock.json
+  playwright-version:
+    name: Playwright version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: read
+        run: |
+          version=$(jq -er '.packages["node_modules/@playwright/test"].version' package-lock.json)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
   check:
     name: Lint & Test
     runs-on: ubuntu-latest
@@ -41,10 +57,11 @@ jobs:
 
   e2e:
     name: End-to-end
+    needs: playwright-version
     runs-on: ubuntu-latest
-    # The image Playwright's Linux screenshot baselines were rendered in; keep its tag in step with @playwright/test.
+    # The image Playwright's Linux screenshot baselines were rendered in
     container:
-      image: mcr.microsoft.com/playwright:v1.65.1-noble@sha256:1507cbfc550a63a6b7396791ca4f00df17beb56342d2447b3f106c306f525579
+      image: mcr.microsoft.com/playwright:v${{ needs.playwright-version.outputs.version }}-noble
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
