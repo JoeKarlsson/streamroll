@@ -15,7 +15,7 @@
     "test:links": "CHECK_EXTERNAL_LINKS=1 playwright test e2e/links.spec.ts"
   },
   "dependencies": {
-    "@ffmpeg/core": "^0.12.10",
+    "@ffmpeg/core": "^0.13.0",
     "@ffmpeg/ffmpeg": "^0.12.15",
     "@ffmpeg/util": "^0.12.2",
     "@runwayml/sdk": "^4.32.0",
