@@ -17,3 +17,7 @@ Verdicts Joe has given on this project. Read before changing what they cover.
 
 - **The home page warns when the saved Runway key has 0 credits, before Generate** (.mockups/credits-warning). An amber line above Generate links to the Runway developer portal; a key whose balance can't be read shows nothing. Joe kept it: "they look good".
 - **A credits error offers an "Add credits at Runway" button** in the red error box, as the main action, with Try again and Start over beside it (2026-11-27). Joe picked it over a link inside the sentence and over leaving the message as plain text. It shows only when the error is Runway's out-of-credits one, opens the developer portal in a new tab and counts as "Add Credits Click".
+
+## 2026-12-30 (Safari)
+
+- **Audio mixing is on in Safari and on iPhones.** It was hidden behind a check for `SharedArrayBuffer`, which the single-threaded FFmpeg build doesn't need. Joe approved removing the check. So ffmpeg.wasm no longer needs the COOP/COEP headers named in the 2026-11-18 hosting decision; the /api routes still need a server, so the site stays on Vercel.

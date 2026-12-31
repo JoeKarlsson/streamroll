@@ -9,8 +9,8 @@ const securityHeaders = [
   { key: "Referrer-Policy",                 value: "strict-origin-when-cross-origin" },
   { key: "X-DNS-Prefetch-Control",          value: "on" },
   { key: "Permissions-Policy",              value: "camera=(), microphone=(), geolocation=()" },
-  // Required for SharedArrayBuffer (FFmpeg.wasm). credentialless is less strict than
-  // require-corp — cross-origin resources still load, just without credentials.
+  // Cross-origin isolation. The mixer doesn't depend on it: its FFmpeg build is single-threaded,
+  // and Safari, which has no credentialless mode, runs it without.
   { key: "Cross-Origin-Opener-Policy",      value: "same-origin" },
   { key: "Cross-Origin-Embedder-Policy",    value: "credentialless" },
   {

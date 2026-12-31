@@ -47,7 +47,7 @@ npm run test:e2e      # Playwright: builds, serves on port 4517, runs e2e/
 npm run test:links    # also checks every external link (slow, needs network)
 ```
 
-The first `test:e2e` run needs a browser: `npx playwright install chromium`.
+The first `test:e2e` run needs two browsers: `npx playwright install chromium webkit`.
 Visual baselines in `e2e/visual.spec.ts-snapshots/` exist for macOS and Linux;
 CI renders the Linux ones in the Playwright container named in
 `.github/workflows/ci.yml`, whose tag must match the `@playwright/test`

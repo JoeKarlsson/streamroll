@@ -16,7 +16,11 @@ export default defineConfig({
   expect: {
     toHaveScreenshot: { animations: "disabled", caret: "hide" },
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
+  projects: [
+    { name: "chromium", use: { ...devices["Desktop Chrome"] } },
+    // The mixer runs FFmpeg in the browser, and Safari's engine lacks APIs Chrome has.
+    { name: "webkit", use: { ...devices["iPhone 15"] }, testMatch: /audio-mixer/ },
+  ],
   webServer: {
     command: `npm run build && npm start -- -p ${port}`,
     url: baseURL,

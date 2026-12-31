@@ -96,9 +96,8 @@ async function loadFFmpegEngine(wasmBlobUrl: string): Promise<EngineHandle> {
 
 function friendlyError(e: unknown, step: string | null): string {
   const msg = e instanceof Error ? e.message : String(e);
-  if (msg.includes("SharedArrayBuffer"))
-    return "Your browser blocked shared memory (required for WASM). Try reloading or use Chrome/Firefox.";
-  if (msg.includes("Failed to fetch") || msg.includes("NetworkError")) {
+  // Chrome, Firefox and Safari each word a failed fetch differently.
+  if (["Failed to fetch", "NetworkError", "Load failed"].some((text) => msg.includes(text))) {
     if (step === "engine") return "Could not download the audio engine. Check your internet connection and try again.";
     if (step === "video")  return "Could not fetch the video — the Runway URL may have expired. Try regenerating your video first.";
     return "Network error. Check your internet connection and try again.";
@@ -209,9 +208,6 @@ export function AudioMixer({ videoUrl, name, style, videoModel, accentColor, dur
     setFile(initialFile);
     setOpen(true);
   }
-
-  // Browser compat — SharedArrayBuffer is required by FFmpeg WASM
-  const supportsWasm = typeof SharedArrayBuffer !== "undefined";
 
   function reset() {
     setAudioFile(null);
@@ -358,24 +354,12 @@ export function AudioMixer({ videoUrl, name, style, videoModel, accentColor, dur
       <Collapsible id="audio-mixer-panel" open={open}>
         <div className="bg-neutral-950 p-4 space-y-4">
 
-          {/* Browser compat warning */}
-          {!supportsWasm && (
-            <div className="flex items-start gap-2 px-3 py-2.5 rounded-lg border border-amber-800 bg-amber-950 text-sm text-amber-300">
-              <span>
-                Your browser doesn&apos;t support SharedArrayBuffer, which is required for in-browser audio mixing.
-                Try Chrome or Firefox, or make sure the page is loaded over HTTPS.
-              </span>
-            </div>
-          )}
-
-          {supportsWasm && (
-            <p className="text-sm text-neutral-400">
-              Upload an audio file and we’ll mix it directly in your browser. Nothing leaves your device.
-            </p>
-          )}
+          <p className="text-sm text-neutral-400">
+            Upload an audio file and we’ll mix it directly in your browser. Nothing leaves your device.
+          </p>
 
           {/* Drop zone */}
-          {supportsWasm && mixState === "idle" && !audioFile && (
+          {mixState === "idle" && !audioFile && (
             <label
               onDragOver={(e) => e.preventDefault()}
               onDrop={handleFileDrop}
