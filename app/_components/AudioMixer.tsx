@@ -33,6 +33,8 @@ function sanitizeFilename(s: string) {
   return s.replace(/[^a-z0-9_-]/gi, "_").toLowerCase();
 }
 
+const ffmpegAsset = (file: string) => `/ffmpeg/${file}?v=${process.env.FFMPEG_VERSION}`;
+
 interface EngineHandle {
   onProgress: (cb: (ratio: number) => void) => void;
   writeFile: (path: string, data: Uint8Array) => Promise<void>;
@@ -45,7 +47,7 @@ interface EngineHandle {
 // importScripts. Avoids type:"module" workers, which Firefox fails to dynamic-import
 // from under COEP credentialless.
 async function loadFFmpegEngine(wasmBlobUrl: string): Promise<EngineHandle> {
-  const src = `importScripts(${JSON.stringify(`${location.origin}/ffmpeg/classic-worker.js`)});`;
+  const src = `importScripts(${JSON.stringify(location.origin + ffmpegAsset("classic-worker.js"))});`;
   const workerUrl = URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
   const worker = new Worker(workerUrl);
   URL.revokeObjectURL(workerUrl);
@@ -60,7 +62,7 @@ async function loadFFmpegEngine(wasmBlobUrl: string): Promise<EngineHandle> {
     const p = pending.get(id as number);
     if (!p) return;
     pending.delete(id as number);
-    if (type === "ERROR") p.reject(new Error(data as string));
+    if (type === "ERROR") p.reject(data instanceof Error ? data : new Error(String(data)));
     else p.resolve(data);
   };
 
@@ -79,7 +81,7 @@ async function loadFFmpegEngine(wasmBlobUrl: string): Promise<EngineHandle> {
   }
 
   await send("LOAD", {
-    coreURL: `${location.origin}/ffmpeg/ffmpeg-core-umd.js`,
+    coreURL: location.origin + ffmpegAsset("ffmpeg-core-umd.js"),
     wasmURL: wasmBlobUrl,
   });
 
@@ -109,7 +111,7 @@ function friendlyError(e: unknown, step: string | null): string {
   return msg;
 }
 
-// Load a same-origin asset as a blob URL for FFmpeg. Uses Cache API so the 30 MB
+// Load a same-origin asset as a blob URL for FFmpeg. Uses Cache API so the 35 MB
 // WASM is only read from the network once per browser — subsequent loads are instant.
 async function localBlobURL(
   path: string,
@@ -159,6 +161,8 @@ async function localBlobURL(
   if (typeof caches !== "undefined") {
     try {
       const cache = await caches.open("streamroll-ffmpeg-v1");
+      // Only the .wasm is kept here, so anything already stored is an older release.
+      await Promise.all((await cache.keys()).map((old) => cache.delete(old)));
       await cache.put(path, new Response(buffer.slice(0), { headers: { "content-type": mimeType } }));
     } catch (error) {
       console.warn(`Couldn't cache ${path}; the next visit downloads it again`, error);
@@ -169,7 +173,7 @@ async function localBlobURL(
 }
 
 const PIPELINE_STEPS = [
-  { id: "engine",  label: "Load audio engine",  detail: "about 30 MB, slow on first load, cached after" },
+  { id: "engine",  label: "Load audio engine",  detail: "about 35 MB, slow on first load, cached after" },
   { id: "video",   label: "Fetch video",         detail: "downloading from Runway CDN" },
   { id: "audio",   label: "Read audio file",     detail: "" },
   { id: "encode",  label: "Encode",              detail: "mixing tracks" },
@@ -256,7 +260,7 @@ export function AudioMixer({ videoUrl, name, style, videoModel, accentColor, dur
       const { fetchFile } = await import("@ffmpeg/util");
 
       setEngineProgress(0);
-      const wasmBlobUrl = await localBlobURL("/ffmpeg/ffmpeg-core.wasm", "application/wasm",
+      const wasmBlobUrl = await localBlobURL(ffmpegAsset("ffmpeg-core.wasm"), "application/wasm",
         (pct) => setEngineProgress(pct));
       engine = await loadFFmpegEngine(wasmBlobUrl);
       engine.onProgress((p) => setEncodeProgress(Math.round(p * 100)));

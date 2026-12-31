@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
@@ -36,7 +37,13 @@ const securityHeaders = [
 
 const immutable = [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }];
 
+const installedVersion = (name: string): string =>
+  JSON.parse(readFileSync(`node_modules/${name}/package.json`, "utf8")).version;
+
 const nextConfig: NextConfig = {
+  // Goes in the /ffmpeg URLs: browsers keep those files for a year, and a worker, core and .wasm
+  // from different releases don't work together.
+  env: { FFMPEG_VERSION: `${installedVersion("@ffmpeg/ffmpeg")}-${installedVersion("@ffmpeg/core")}` },
   reactCompiler: true,
   // Plausible served from this origin, so ad blockers and the CSP treat it as first-party.
   async rewrites() {
