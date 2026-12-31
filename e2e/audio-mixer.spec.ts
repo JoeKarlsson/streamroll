@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { blockApi, doneState, gotoQuiet, seed } from "./helpers";
 
 /** One second of a 440 Hz tone as a mono 16-bit WAV. */
@@ -23,26 +23,35 @@ function toneWav() {
   return wav;
 }
 
-// Runs the real FFmpeg build: its packages are copied by path, so only a mix shows that they still fit together.
-test("mixes an audio file into the video", async ({ page }) => {
-  test.setTimeout(90_000);
+async function mix(page: Page, name: string, buffer: Buffer) {
   await blockApi(page);
   await seed(page, doneState);
   await gotoQuiet(page, "/");
   await page.getByRole("button", { name: "Add audio to your video" }).click();
-  await page
-    .locator("#audio-mixer-panel input[type=file]")
-    .setInputFiles({ name: "tone.wav", mimeType: "audio/wav", buffer: toneWav() });
-  await page.getByRole("button", { name: /^Mix/ }).click();
-
+  await page.locator("#audio-mixer-panel input[type=file]").setInputFiles({ name, mimeType: "audio/wav", buffer });
+  await page.getByRole("button", { name: "Mix audio" }).click();
   const download = page.locator("#audio-mixer-panel a[download]");
   const failure = page.locator("#audio-mixer-panel [role=alert] p");
   await expect(download.or(failure)).toBeVisible({ timeout: 60_000 });
-  expect(await failure.allTextContents()).toEqual([]);
+  return { download, failure };
+}
 
-  const mp4 = await download.evaluate(async (a: HTMLAnchorElement) => {
-    const text = new TextDecoder("latin1").decode(await (await fetch(a.href)).arrayBuffer());
-    return { hasVideo: text.includes("avc1"), hasAudio: text.includes("mp4a") };
+// These run the real FFmpeg build: its packages are copied by path, so only a mix shows that they still fit together.
+test.describe("audio mixer", () => {
+  test.describe.configure({ timeout: 90_000 });
+
+  test("mixes an audio file into the video", async ({ page }) => {
+    const { download, failure } = await mix(page, "tone.wav", toneWav());
+    expect(await failure.allTextContents()).toEqual([]);
+    const mp4 = await download.evaluate(async (a: HTMLAnchorElement) => {
+      const text = new TextDecoder("latin1").decode(await (await fetch(a.href)).arrayBuffer());
+      return { hasVideo: text.includes("avc1"), hasAudio: text.includes("mp4a") };
+    });
+    expect(mp4).toEqual({ hasVideo: true, hasAudio: true });
   });
-  expect(mp4).toEqual({ hasVideo: true, hasAudio: true });
+
+  test("says the audio can't be decoded when the file is broken", async ({ page }) => {
+    const { failure } = await mix(page, "broken.wav", Buffer.from("not audio"));
+    await expect(failure).toContainText("Could not decode the audio file");
+  });
 });

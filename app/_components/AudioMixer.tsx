@@ -290,7 +290,8 @@ export function AudioMixer({ videoUrl, name, style, videoModel, accentColor, dur
         args.push("-af", `afade=t=out:st=${fadeStart.toFixed(2)}:d=0.8`);
       }
       args.push("-shortest", "output.mp4");
-      await engine.exec(args);
+      const exitCode = await engine.exec(args);
+      if (exitCode !== 0) throw new Error(`FFmpeg could not decode the audio file (exit code ${exitCode})`);
 
       // ── Step 5: package output ────────────────────────────────────────────
       activeStepRef.current = "package"; setActiveStep("package");
